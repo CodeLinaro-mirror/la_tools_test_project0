@@ -62,7 +62,7 @@ kas-container build kas/sa8775-flex.yml:kas/qc-buildserver.yml
 
 ---
 
-## Kas Multiconfig Build
+## Kas Multiconfig Container Build
 
 <details>
 <summary>Click to expand</summary>
@@ -101,18 +101,5 @@ build-sa8797-image
 source poky/build/conf/set_bb_env.sh -t sa8775-flex
 build-sa775-flex-image
 ```
-
-</details>
-
----
-
-## Notes
-
-<details>
-<summary>Click to expand</summary>
-
-- Ensure Docker is properly set up when using `kas-container`
-- `.netrc` file must be accessible inside the container
-- Use correct branch/tag corresponding to the release version
 
 </details>
