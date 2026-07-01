@@ -1,7 +1,8 @@
 # QCOM Auto Manifest – Build & Release Guide
 
 ## Overview
-This document provides instructions to set up the environment and build images using different supported methods.
+
+This document provides instructions to set up the environment and build images using the supported build methods.
 
 ---
 
@@ -10,10 +11,13 @@ This document provides instructions to set up the environment and build images u
 <details>
 <summary>Click to expand</summary>
 
-- Configure `.netrc` file with QPM credentials  
-  (Required to download proprietary meta layers)
+### QPM Access
+
+- Configure a `.netrc` file with QPM credentials.
+  - Required to download Qualcomm proprietary meta layers and codebase.
 
 - Pass the netrc file during build:
+
 ```bash
 NETRC_FILE=<NETRC_FILE> kas-container
 ```
@@ -27,11 +31,13 @@ NETRC_FILE=<NETRC_FILE> kas-container
 <details>
 <summary>Click to expand</summary>
 
-There are three supported ways to build the code:
+There are two supported build methods:
 
-- **Kas container build**
-- **Kas multiconfig**
-- **Meta layer manifest**
+- **Kas Container Build**
+  - Single machine configuration
+  - Multi machine configuration
+
+- **Meta Layer Manifest Build**
 
 </details>
 
@@ -43,33 +49,35 @@ There are three supported ways to build the code:
 <summary>Click to expand</summary>
 
 ### Sync Source
+
 ```bash
-git clone -b LY.AU.0.2.1.r2-02200-gen5meta.0 https://git.codelinaro.org/clo/le/qcom-auto-manifest
+git clone -b LY.AU.0.2.1.r2-02200-gen5meta.0 \
+    https://git.codelinaro.org/clo/le/qcom-auto-manifest
+
 cd qcom-auto-manifest
 ```
 
-### sa8797
+### Single Machine Configuration
+
+#### sa8797
+
 ```bash
 kas-container build kas/sa8797.yml:kas/qc-buildserver.yml
 ```
 
-### sa8775-flex
+#### sa8775-flex
+
 ```bash
 kas-container build kas/sa8775-flex.yml:kas/qc-buildserver.yml
 ```
 
-</details>
+### Multi Machine Configuration
 
----
+#### sa8775-flex + sa8797
 
-## Kas Multiconfig Container Build
-
-<details>
-<summary>Click to expand</summary>
-
-### sa8775 + sa8797
 ```bash
-kas-container build kas/sa8775-flex-sa8797-multiconfig.yml:kas/qc-buildserver.yml
+kas-container build \
+    kas/sa8775-flex-sa8797-multiconfig.yml:kas/qc-buildserver.yml
 ```
 
 </details>
@@ -82,24 +90,84 @@ kas-container build kas/sa8775-flex-sa8797-multiconfig.yml:kas/qc-buildserver.ym
 <summary>Click to expand</summary>
 
 ### Sync Source
+
 ```bash
-repo init -u https://git.codelinaro.org/clo/le/qcom-auto-manifest \
-    -b release \
+repo init \
+    -u https://git.codelinaro.org/clo/le/qcom-auto-manifest \
+    -b commonrelease \
     -m LY.AU.0.2.1.r2-02200-gen5meta.0.xml
 
 repo sync -j10
 ```
 
-### Build – sa8797
+### Build sa8797
+
 ```bash
 source poky/build/conf/set_bb_env.sh -t sa8797
 build-sa8797-image
 ```
 
-### Build – sa8775-flex
+### Build sa8775-flex
+
 ```bash
 source poky/build/conf/set_bb_env.sh -t sa8775-flex
 build-sa775-flex-image
 ```
+
+</details>
+
+---
+
+## Notes
+
+<details>
+<summary>Click to expand</summary>
+
+### Proprietary Repository Access
+
+- Configure Git to redirect Qualcomm proprietary repository URLs to the customer-specific repository namespace:
+
+```bash
+git config --global \
+  url."https://qpm-git.qualcomm.com/home2/git/<customer_nametag_in_qpm>/".insteadof \
+  "https://qpm-git.qualcomm.com/home2/git/qualcomm/"
+```
+
+### Metadata Configuration
+
+- Update the commit ID referenced by `snapdragon-auto-2026-le-1-1_hlos_oem_metadata` in `kas/deps.yml`.
+  - Replace the existing commit ID with the corresponding commit ID from the customer repository for the required tag.
+  - Verify that the commit reference matches the intended release tag before starting the build.
+
+</details>
+
+---
+
+## Troubleshooting
+
+<details>
+<summary>Click to expand</summary>
+
+### Missing Configuration File
+
+If the build fails with:
+
+```text
+ERROR - Configuration file not found: kas/include/deps.yml
+```
+
+Verify that:
+
+- The manifest repository was synced successfully.
+- `kas/deps.yml` exists in the workspace.
+- The build is being launched from the correct repository root.
+
+### QPM Authentication Issues
+
+If proprietary layers fail to download:
+
+- Verify the `.netrc` file is present and valid.
+- Confirm `NETRC_FILE` is exported correctly.
+- Verify access to the customer-specific QPM repositories.
 
 </details>
