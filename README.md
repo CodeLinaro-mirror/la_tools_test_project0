@@ -22,6 +22,25 @@ This document provides instructions to set up the environment and build images u
 NETRC_FILE=<NETRC_FILE> kas-container
 ```
 
+### Proprietary Repository Access
+
+- Configure Git to redirect Qualcomm proprietary repository URLs to the customer-specific repository namespace:
+
+```bash
+git config --global \
+  url."https://qpm-git.qualcomm.com/home2/git/<customer_nametag_in_qpm>/".insteadof \
+  "https://qpm-git.qualcomm.com/home2/git/qualcomm/"
+```
+
+### Metadata Configuration
+
+- Update the commit ID referenced by `snapdragon-auto-2026-le-1-1_hlos_oem_metadata` in `kas/deps.yml`.
+  - Replace the existing commit ID with the corresponding commit ID from the customer repository for the required tag.
+  - Verify that the commit reference matches the intended release tag before starting the build.
+
+### Customer ID
+- Ensure that the cust_id specified in include/base.yml is updated to the appropriate customer ID configured in QPM.
+
 </details>
 
 ---
@@ -113,31 +132,6 @@ build-sa8797-image
 source poky/build/conf/set_bb_env.sh -t sa8775-flex
 build-sa775-flex-image
 ```
-
-</details>
-
----
-
-## Notes
-
-<details>
-<summary>Click to expand</summary>
-
-### Proprietary Repository Access
-
-- Configure Git to redirect Qualcomm proprietary repository URLs to the customer-specific repository namespace:
-
-```bash
-git config --global \
-  url."https://qpm-git.qualcomm.com/home2/git/<customer_nametag_in_qpm>/".insteadof \
-  "https://qpm-git.qualcomm.com/home2/git/qualcomm/"
-```
-
-### Metadata Configuration
-
-- Update the commit ID referenced by `snapdragon-auto-2026-le-1-1_hlos_oem_metadata` in `kas/deps.yml`.
-  - Replace the existing commit ID with the corresponding commit ID from the customer repository for the required tag.
-  - Verify that the commit reference matches the intended release tag before starting the build.
 
 </details>
 
